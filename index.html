@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ollwerk — Handwerker finden. Direkt. Kostenlos.</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f7f8fc;color:#1a1f2e}
+.nav{background:#fff;border-bottom:1px solid #e8eaf2;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:20px;font-weight:800;cursor:pointer;color:#1a1f2e}
+.logo span{color:#f5a623}
+.btn{padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:all .15s}
+.btn-acc{background:#f5a623;color:#1a1f2e}
+.btn-ghost{background:transparent;color:#4a5568}
+.hero{background:linear-gradient(135deg,#1a1f2e,#2d3748);color:#fff;padding:48px 16px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.1;margin-bottom:12px}
+.hero h1 em{color:#f5a623;font-style:italic}
+.hero p{color:rgba(255,255,255,.7);font-size:15px;margin-bottom:28px}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hbtn{padding:14px 24px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.hbtn.s{background:#f5a623;color:#1a1f2e}
+.hbtn.h{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+.hbtn small{font-weight:400;font-size:12px;opacity:.8}
+.stats{display:flex;gap:24px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.stat-n{font-size:28px;font-weight:800;color:#f5a623}
+.stat-l{font-size:12px;color:rgba(255,255,255,.55)}
+.main{flex:1;padding:24px 16px;max-width:1100px;margin:0 auto;width:100%}
+.tabs{display:flex;gap:4px;background:#e8eaf2;padding:4px;border-radius:10px;margin-bottom:20px;width:fit-content}
+.tab{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:all .15s}
+.tab.on{background:#fff;color:#1a1f2e;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab.off{background:transparent;color:#718096}
+.sbar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.sinp{flex:1;min-width:130px;padding:9px 12px;border:1.5px solid #e8eaf2;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;outline:none}
+.sinp:focus{border-color:#f5a623}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:#fff;border-radius:12px;border:1px solid #e8eaf2;padding:16px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:#f5a623}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.kat{font-size:11px;font-weight:700;padding:3px 8px;background:#fef3db;color:#c77c00;border-radius:20px}
+.dat{font-size:11px;color:#a0aec0}
+.ctit{font-weight:700;font-size:15px;margin-bottom:4px}
+.cort{font-size:12px;color:#718096;margin-bottom:8px}
+.cdesc{font-size:13px;color:#4a5568;line-height:1.5;margin-bottom:12px}
+.cfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f2f8;padding-top:10px}
+.ver{font-size:11px;background:#e6f4ea;color:#2d7a3e;padding:2px 8px;border-radius:20px;font-weight:700}
+.kbtn{padding:7px 12px;background:#f5a623;color:#1a1f2e;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit}
+.fab{position:fixed;bottom:20px;right:20px;background:#f5a623;color:#1a1f2e;border:none;border-radius:50px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(245,166,35,.45);z-index:50;font-family:inherit}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.mh{font-size:20px;font-weight:800;margin-bottom:16px}
+.fg{margin-bottom:14px}
+.lbl{font-size:12px;font-weight:700;color:#4a5568;margin-bottom:5px;display:block}
+.inp{width:100%;padding:9px 12px;border:1.5px solid #e8eaf2;border-radius:8px;font-size:13px;font-family:inherit;outline:none}
+.inp:focus{border-color:#f5a623}
+.ta{width:100%;padding:9px 12px;border:1.5px solid #e8eaf2;border-radius:8px;font-size:13px;font-family:inherit;min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtns{display:flex;gap:10px;margin-top:18px}
+.mp{flex:1;padding:11px;background:#1a1f2e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
+.ms{padding:11px 16px;background:#f7f8fc;color:#4a5568;border:1.5px solid #e8eaf2;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
+.kcbs{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto;padding:4px 0}
+.kcb{font-size:12px;cursor:pointer;padding:4px 10px;border:1.5px solid #e8eaf2;border-radius:20px;transition:all .15s}
+.kcb.on{border-color:#f5a623;background:#fef3db;color:#c77c00;font-weight:600}
+.als{background:#e6f4ea;color:#2d7a3e;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:600}
+.ale{background:#fde8e8;color:#c53030;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:600}
+.ld{text-align:center;padding:40px;color:#a0aec0;font-size:14px}
+.emp{text-align:center;padding:40px 0;color:#a0aec0;grid-column:1/-1}
+.ft{background:#1a1f2e;color:rgba(255,255,255,.5);text-align:center;padding:20px;font-size:12px;margin-top:auto}
+.ft strong{color:#f5a623;font-size:15px}
+.kgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.kg{background:#f7f8fc;border-radius:10px;overflow:hidden;border:1px solid #e8eaf2}
+.kgh{padding:12px 16px;background:#1a1f2e;color:#fff;cursor:pointer;display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.kgi{padding:10px 16px;display:flex;flex-direction:column;gap:5px}
+.kgitem{font-size:13px;color:#4a5568;cursor:pointer;padding:2px 0}
+.kgitem:hover{color:#f5a623}
+.ib{background:#f7f8fc;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+@media(max-width:600px){.hbtns{flex-direction:column;align-items:center}.hbtn{width:100%;max-width:280px}.sbar{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback}=React;
+
+// ── Supabase REST ──────────────────────────────────────────
+const URL="https://mioledwhbtbnwafqjlxa.supabase.co";
+const KEY="sb_publishable_QmEnMu0bHEFWfLjjPH_lUg_UpGd_Z-4";
+
+async function sbGet(table,q=""){
+  const r=await fetch(`${URL}/rest/v1/${table}${q}`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
+  return r.json();
+}
+async function sbPost(table,body){
+  const r=await fetch(`${URL}/rest/v1/${table}`,{method:"POST",headers:{apikey:KEY,Authorization:`Bearer ${KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(body)});
+  return r.ok;
+}
+
+// ── Data ───────────────────────────────────────────────────
+const KATS=[
+  {g:"Reinigung & Haushalt",i:["Gebäudereinigung","Unterhaltsreinigung","Glasreinigung","Treppenreinigung","Entrümpelung","Haushaltsauflösung","Betriebsauflösung","Hausmeisterservice","Winterdienst","Schädlingsbekämpfung"]},
+  {g:"Sanitär & Heizung",i:["Sanitärinstallation","Heizungsinstallation","Wartung Heizung","Wärmepumpe","Solarthermie","Kaminbau","Klimaanlage & Lüftung","Badezimmerumbau","Kücheninstallation","Brunnen"]},
+  {g:"Elektro & Technik",i:["Elektroinstallation","Photovoltaik & Solar","Alarmanlagen","Netzwerk & IT","Blitzschutz","Aufzugsinstallation","Rollladen & Jalousien","Smart Home","Satellitenanlagen","Beleuchtung"]},
+  {g:"Bau & Renovierung",i:["Malerarbeiten","Tapezierarbeiten","Bodenbeläge","Fliesenarbeiten","Trockenbau","Innenausbau","Putz & Stuckarbeiten","Wärmedämmung","Fassadenarbeiten","Gerüstbau"]},
+  {g:"Holz & Metall",i:["Schreinerarbeiten","Zimmerei & Holzbau","Tischlerarbeiten","Metallbau","Schlosserei","Schweißarbeiten","Stahlbau","Fenster & Türen","Treppenbau","Glasarbeiten"]},
+  {g:"Dach & Außen",i:["Dachdeckerarbeiten","Dachsanierung","Balkon & Terrasse","Pflasterarbeiten","Garten & Landschaftsbau","Baumfällung","Zaunbau","Carport & Garage","Abbruch & Rückbau","Baggerarbeiten"]},
+  {g:"Spezial & Sonstiges",i:["Umzug & Transport","Pool & Schwimmbad","Keller & Abdichtung","Fundamentarbeiten","Brandschutz","Akustik & Schallschutz","Natursteinarbeiten","Stuck & Restaurierung","Brunnen & Drainage","Sonstige"]},
+];
+const ALLE=KATS.flatMap(k=>k.i);
+const BL=["Baden-Württemberg","Bayern","Berlin","Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen"];
+
+function App(){
+  const [pg,setPg]=useState("start");
+  const [tab,setTab]=useState("auf");
+  const [uTyp,setUT]=useState(null);
+  const [auf,setAuf]=useState([]);
+  const [hw,setHW]=useState([]);
+  const [ld,setLd]=useState(false);
+  const [modal,setModal]=useState(null);
+  const [alert,setAlert]=useState(null);
+  const [sKat,setSKat]=useState("");
+  const [sOrt,setSOrt]=useState("");
+  const [sBL,setSBL]=useState("");
+  const [ag,setAG]=useState(null);
+  const [msg,setMsg]=useState("");
+  const [nA,setNA]=useState({titel:"",kategorie:"",ort:"",bundesland:"",beschreibung:"",budget:"",kontakt_email:""});
+  const [nH,setNH]=useState({name:"",kategorien:[],ort:"",bundesland:"",beschreibung:"",kontakt_email:""});
+
+  const sa=(m,t="s")=>{setAlert({m,t});setTimeout(()=>setAlert(null),4000)};
+
+  const lA=useCallback(async()=>{
+    setLd(true);
+    let q="?order=created_at.desc";
+    if(sKat)q+=`&kategorie=ilike.*${encodeURIComponent(sKat)}*`;
+    if(sOrt)q+=`&ort=ilike.*${encodeURIComponent(sOrt)}*`;
+    if(sBL)q+=`&bundesland=eq.${encodeURIComponent(sBL)}`;
+    const d=await sbGet("auftraege",q);
+    setAuf(Array.isArray(d)?d:[]);
+    setLd(false);
+  },[sKat,sOrt,sBL]);
+
+  const lH=useCallback(async()=>{
+    setLd(true);
+    let q="?order=created_at.desc";
+    if(sOrt)q+=`&ort=ilike.*${encodeURIComponent(sOrt)}*`;
+    if(sBL)q+=`&bundesland=eq.${encodeURIComponent(sBL)}`;
+    let d=await sbGet("handwerker",q);
+    if(!Array.isArray(d))d=[];
+    if(sKat)d=d.filter(h=>h.kategorien?.some(k=>k.toLowerCase().includes(sKat.toLowerCase())));
+    setHW(d);
+    setLd(false);
+  },[sKat,sOrt,sBL]);
+
+  useEffect(()=>{if(pg==="markt"){tab==="auf"?lA():lH()}},[pg,tab,lA,lH]);
+
+  const subA=async()=>{
+    if(!nA.titel||!nA.kategorie||!nA.ort){sa("Pflichtfelder (*) ausfüllen!","e");return}
+    const ok=await sbPost("auftraege",{...nA,angebote:0});
+    if(!ok){sa("Fehler beim Speichern. Bitte erneut versuchen.","e");return}
+    setModal(null);
+    setNA({titel:"",kategorie:"",ort:"",bundesland:"",beschreibung:"",budget:"",kontakt_email:""});
+    sa("Auftrag erfolgreich veröffentlicht! ✓");
+    lA();
+  };
+
+  const subH=async()=>{
+    if(!nH.name||!nH.kategorien.length||!nH.ort){sa("Pflichtfelder (*) ausfüllen!","e");return}
+    const ok=await sbPost("handwerker",{...nH});
+    if(!ok){sa("Fehler beim Speichern. Bitte erneut versuchen.","e");return}
+    setModal(null);
+    setNH({name:"",kategorien:[],ort:"",bundesland:"",beschreibung:"",kontakt_email:""});
+    sa("Profil erfolgreich erstellt! ✓");
+    lH();
+  };
+
+  const subM=async()=>{
+    if(!msg)return;
+    await sbPost("nachrichten",{empfaenger_id:modal.item.id,empfaenger_typ:modal.iT,nachricht_text:msg});
+    setModal(null);setMsg("");sa("Nachricht gesendet! ✓");
+  };
+
+  const tK=k=>setNH(p=>({...p,kategorien:p.kategorien.includes(k)?p.kategorien.filter(x=>x!==k):[...p.kategorien,k]}));
+
+  // ── Modals ─────────────────────────────────────────────
+  const Modals=()=><>
+    {modal?.typ==="auf"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">Auftrag einstellen</div>
+        <div className="fg"><label className="lbl">Titel *</label><input className="inp" placeholder="z. B. Badezimmer fliesen" value={nA.titel} onChange={e=>setNA(p=>({...p,titel:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Gewerk *</label>
+          <select className="inp" value={nA.kategorie} onChange={e=>setNA(p=>({...p,kategorie:e.target.value}))}>
+            <option value="">Bitte wählen...</option>
+            {KATS.map(g=><optgroup key={g.g} label={g.g}>{g.i.map(i=><option key={i}>{i}</option>)}</optgroup>)}
+          </select>
+        </div>
+        <div className="g2">
+          <div className="fg"><label className="lbl">Stadt *</label><input className="inp" placeholder="z. B. Hamburg" value={nA.ort} onChange={e=>setNA(p=>({...p,ort:e.target.value}))}/></div>
+          <div className="fg"><label className="lbl">Bundesland</label>
+            <select className="inp" value={nA.bundesland} onChange={e=>setNA(p=>({...p,bundesland:e.target.value}))}>
+              <option value="">Wählen...</option>{BL.map(b=><option key={b}>{b}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="fg"><label className="lbl">Beschreibung</label><textarea className="ta" placeholder="Beschreiben Sie Ihren Auftrag..." value={nA.beschreibung} onChange={e=>setNA(p=>({...p,beschreibung:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Budget</label><input className="inp" placeholder="z. B. 200–400 €" value={nA.budget} onChange={e=>setNA(p=>({...p,budget:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Ihre E-Mail</label><input className="inp" type="email" placeholder="ihre@email.de" value={nA.kontakt_email} onChange={e=>setNA(p=>({...p,kontakt_email:e.target.value}))}/></div>
+        <div className="mbtns"><button className="ms" onClick={()=>setModal(null)}>Abbrechen</button><button className="mp" onClick={subA}>Veröffentlichen</button></div>
+      </div>
+    </div>}
+    {modal?.typ==="hw"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">Profil erstellen</div>
+        <div className="fg"><label className="lbl">Name / Firma *</label><input className="inp" placeholder="z. B. Müller Gebäudereinigung" value={nH.name} onChange={e=>setNH(p=>({...p,name:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Gewerke * (mehrere wählbar)</label>
+          <div className="kcbs">{ALLE.map(k=><div key={k} className={`kcb ${nH.kategorien.includes(k)?"on":""}`} onClick={()=>tK(k)}>{k}</div>)}</div>
+        </div>
+        <div className="g2">
+          <div className="fg"><label className="lbl">Standort *</label><input className="inp" placeholder="z. B. Salzgitter" value={nH.ort} onChange={e=>setNH(p=>({...p,ort:e.target.value}))}/></div>
+          <div className="fg"><label className="lbl">Bundesland</label>
+            <select className="inp" value={nH.bundesland} onChange={e=>setNH(p=>({...p,bundesland:e.target.value}))}>
+              <option value="">Wählen...</option>{BL.map(b=><option key={b}>{b}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="fg"><label className="lbl">Kurzbeschreibung</label><textarea className="ta" placeholder="Stellen Sie sich kurz vor..." value={nH.beschreibung} onChange={e=>setNH(p=>({...p,beschreibung:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Kontakt E-Mail</label><input className="inp" type="email" placeholder="ihre@email.de" value={nH.kontakt_email} onChange={e=>setNH(p=>({...p,kontakt_email:e.target.value}))}/></div>
+        <div className="mbtns"><button className="ms" onClick={()=>setModal(null)}>Abbrechen</button><button className="mp" onClick={subH}>Veröffentlichen</button></div>
+      </div>
+    </div>}
+    {modal?.typ==="kontakt"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">{modal.iT==="auf"?"Angebot senden":"Kontaktieren"}</div>
+        <div className="ib">
+          <div style={{fontWeight:700,marginBottom:4}}>{modal.item.titel||modal.item.name}</div>
+          <div style={{fontSize:13,color:"#718096"}}>📍 {modal.item.ort}{modal.item.bundesland?`, ${modal.item.bundesland}`:""}</div>
+        </div>
+        <div className="fg"><label className="lbl">Ihre Nachricht</label><textarea className="ta" placeholder="Schreiben Sie eine kurze Nachricht..." value={msg} onChange={e=>setMsg(e.target.value)}/></div>
+        <p style={{fontSize:11,color:"#a0aec0",marginBottom:14}}>🔒 Kontaktdaten werden erst nach gegenseitigem Interesse ausgetauscht.</p>
+        <div className="mbtns"><button className="ms" onClick={()=>setModal(null)}>Abbrechen</button><button className="mp" onClick={subM}>Senden</button></div>
+      </div>
+    </div>}
+    {modal?.typ==="reg"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">Jetzt starten</div>
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          <button className="hbtn s" style={{width:"100%",borderRadius:10}} onClick={()=>{setUT("sucher");setPg("markt");setModal({typ:"auf"})}}>
+            Ich suche einen Handwerker<small>Auftrag kostenlos einstellen</small>
+          </button>
+          <button className="hbtn h" style={{width:"100%",borderRadius:10,background:"#1a1f2e",border:"none"}} onClick={()=>{setUT("handwerker");setPg("markt");setTab("hw");setModal({typ:"hw"})}}>
+            Ich bin Handwerker / Betrieb<small>Profil kostenlos erstellen</small>
+          </button>
+        </div>
+        <button className="ms" style={{width:"100%",marginTop:12}} onClick={()=>setModal(null)}>Abbrechen</button>
+      </div>
+    </div>}
+  </>;
+
+  // ── START ──────────────────────────────────────────────
+  if(pg==="start") return <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+    <nav className="nav">
+      <div className="logo">Oll<span>werk</span></div>
+      <div style={{display:"flex",gap:8}}>
+        <button className="btn btn-ghost" onClick={()=>{setPg("markt");setTab("auf")}}>Aufträge</button>
+        <button className="btn btn-ghost" onClick={()=>{setPg("markt");setTab("hw")}}>Handwerker</button>
+        <button className="btn btn-acc" onClick={()=>setModal({typ:"reg"})}>Starten</button>
+      </div>
+    </nav>
+    <div className="hero">
+      <h1>Handwerker finden.<br/><em>Direkt. Kostenlos.</em></h1>
+      <p>Ollwerk verbindet Auftraggeber mit Handwerksbetrieben — ohne Vermittlungsgebühr.</p>
+      <div className="hbtns">
+        <button className="hbtn s" onClick={()=>{setUT("sucher");setPg("markt");setModal({typ:"auf"})}}>
+          Ich suche einen Handwerker<small>Auftrag kostenlos einstellen</small>
+        </button>
+        <button className="hbtn h" onClick={()=>{setUT("handwerker");setPg("markt");setTab("hw");setModal({typ:"hw"})}}>
+          Ich bin Handwerker / Betrieb<small>Profil kostenlos erstellen</small>
+        </button>
+      </div>
+      <div className="stats">
+        {[["70+","Gewerke"],["16","Bundesländer"],["0 €","Provision"],["info@ollwerk.de","Kontakt"]].map(([n,l])=>(
+          <div key={l} style={{textAlign:"center"}}>
+            <div className="stat-n" style={n.includes("@")?{fontSize:13,fontWeight:600}:{}}>{n}</div>
+            <div className="stat-l">{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div style={{padding:"48px 16px",background:"#fff"}}>
+      <h2 style={{fontWeight:800,fontSize:24,textAlign:"center",marginBottom:6}}>Alle Gewerke</h2>
+      <p style={{textAlign:"center",color:"#718096",marginBottom:28,fontSize:14}}>Über 70 Fachbereiche — klicken zum Suchen</p>
+      <div className="kgs">
+        {KATS.map(g=>(
+          <div key={g.g} className="kg">
+            <div className="kgh" onClick={()=>setAG(ag===g.g?null:g.g)}>
+              <span>{g.g}</span><span>{ag===g.g?"▲":"▼"}</span>
+            </div>
+            {ag===g.g&&<div className="kgi">
+              {g.i.map(i=><div key={i} className="kgitem" onClick={()=>{setSKat(i);setPg("markt");setTab("auf")}}>→ {i}</div>)}
+            </div>}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div style={{background:"#1a1f2e",color:"#fff",padding:"32px 16px",textAlign:"center"}}>
+      <h2 style={{color:"#f5a623",marginBottom:10,fontWeight:800}}>Kontakt</h2>
+      <a href="mailto:info@ollwerk.de" style={{display:"inline-block",padding:"11px 24px",background:"#f5a623",color:"#1a1f2e",borderRadius:10,fontWeight:700,fontSize:14,textDecoration:"none"}}>
+        ✉️ info@ollwerk.de
+      </a>
+    </div>
+    <div className="ft"><strong>Ollwerk</strong> — Kostenloser Handwerkermarktplatz für ganz Deutschland</div>
+    <Modals/>
+  </div>;
+
+  // ── MARKT ──────────────────────────────────────────────
+  return <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+    <nav className="nav">
+      <div className="logo" onClick={()=>setPg("start")}>Oll<span>werk</span></div>
+      <div style={{display:"flex",gap:8}}>
+        <button className="btn btn-ghost" onClick={()=>setPg("start")}>← Start</button>
+        {uTyp==="sucher"&&<button className="btn btn-acc" onClick={()=>setModal({typ:"auf"})}>+ Auftrag</button>}
+        {uTyp==="handwerker"&&<button className="btn btn-acc" onClick={()=>setModal({typ:"hw"})}>+ Profil</button>}
+        {!uTyp&&<button className="btn btn-acc" onClick={()=>setModal({typ:"reg"})}>Starten</button>}
+      </div>
+    </nav>
+    <div className="main">
+      {alert&&<div className={alert.t==="s"?"als":"ale"}>{alert.m}</div>}
+      <div className="tabs">
+        <button className={`tab ${tab==="auf"?"on":"off"}`} onClick={()=>setTab("auf")}>📋 Aufträge</button>
+        <button className={`tab ${tab==="hw"?"on":"off"}`} onClick={()=>setTab("hw")}>🔧 Handwerker</button>
+      </div>
+      <div className="sbar">
+        <input className="sinp" placeholder="Gewerk suchen..." value={sKat} onChange={e=>setSKat(e.target.value)}/>
+        <input className="sinp" placeholder="Ort..." value={sOrt} onChange={e=>setSOrt(e.target.value)} style={{maxWidth:140}}/>
+        <select className="sinp" value={sBL} onChange={e=>setSBL(e.target.value)} style={{maxWidth:180}}>
+          <option value="">Alle Bundesländer</option>
+          {BL.map(b=><option key={b}>{b}</option>)}
+        </select>
+        {(sKat||sOrt||sBL)&&<button className="btn btn-ghost" onClick={()=>{setSKat("");setSOrt("");setSBL("")}}>✕</button>}
+      </div>
+      {ld?<div className="ld">Wird geladen...</div>:tab==="auf"?(
+        <div className="grid">
+          {auf.length===0?<div className="emp"><div style={{fontSize:32,marginBottom:8}}>📋</div><div style={{fontWeight:700}}>Noch keine Aufträge</div><div style={{fontSize:13,marginTop:4}}>Stellen Sie den ersten Auftrag ein!</div></div>
+          :auf.map(a=><div key={a.id} className="card" onClick={()=>setModal({typ:"kontakt",item:a,iT:"auf"})}>
+            <div className="ctop"><span className="kat">{a.kategorie}</span><span className="dat">{new Date(a.created_at).toLocaleDateString("de-DE")}</span></div>
+            <div className="ctit">{a.titel}</div>
+            <div className="cort">📍 {a.ort}{a.bundesland?`, ${a.bundesland}`:""}</div>
+            <div className="cdesc">{a.beschreibung}</div>
+            <div className="cfoot"><span style={{fontWeight:700,fontSize:14}}>{a.budget||"Auf Anfrage"}</span><span style={{fontSize:12,color:"#718096"}}>{a.angebote||0} Angebote</span></div>
+          </div>)}
+        </div>
+      ):(
+        <div className="grid">
+          {hw.length===0?<div className="emp"><div style={{fontSize:32,marginBottom:8}}>🔧</div><div style={{fontWeight:700}}>Noch keine Betriebe</div><div style={{fontSize:13,marginTop:4}}>Registrieren Sie Ihren Betrieb kostenlos!</div></div>
+          :hw.map(h=><div key={h.id} className="card">
+            <div className="ctop"><span className="ver">✓ Registriert</span></div>
+            <div className="ctit">{h.name}</div>
+            <div className="cort">📍 {h.ort}{h.bundesland?`, ${h.bundesland}`:""}</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:8}}>
+              {(h.kategorien||[]).slice(0,3).map(k=><span key={k} className="kat">{k}</span>)}
+              {(h.kategorien||[]).length>3&&<span className="kat">+{h.kategorien.length-3}</span>}
+            </div>
+            <div className="cdesc">{h.beschreibung}</div>
+            <div className="cfoot"><span style={{fontSize:12,color:"#718096"}}>Betrieb</span><button className="kbtn" onClick={e=>{e.stopPropagation();setModal({typ:"kontakt",item:h,iT:"hw"})}}>Kontaktieren</button></div>
+          </div>)}
+        </div>
+      )}
+    </div>
+    {uTyp==="sucher"&&<button className="fab" onClick={()=>setModal({typ:"auf"})}>+ Auftrag</button>}
+    {uTyp==="handwerker"&&<button className="fab" onClick={()=>setModal({typ:"hw"})}>+ Profil</button>}
+    {!uTyp&&<button className="fab" onClick={()=>setModal({typ:"reg"})}>+ Starten</button>}
+    <div className="ft"><strong>Ollwerk</strong> — Kostenloser Handwerkermarktplatz · <a href="mailto:info@ollwerk.de" style={{color:"#f5a623"}}>info@ollwerk.de</a></div>
+    <Modals/>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ollwerk — Handwerker finden. Direkt. Kostenlos.</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f7f8fc;color:#1a1f2e}
+.nav{background:#fff;border-bottom:1px solid #e8eaf2;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:20px;font-weight:800;cursor:pointer;color:#1a1f2e}
+.logo span{color:#f5a623}
+.btn{padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:all .15s}
+.btn-acc{background:#f5a623;color:#1a1f2e}
+.btn-ghost{background:transparent;color:#4a5568}
+.hero{background:linear-gradient(135deg,#1a1f2e,#2d3748);color:#fff;padding:48px 16px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.1;margin-bottom:12px}
+.hero h1 em{color:#f5a623;font-style:italic}
+.hero p{color:rgba(255,255,255,.7);font-size:15px;margin-bottom:28px}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hbtn{padding:14px 24px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.hbtn.s{background:#f5a623;color:#1a1f2e}
+.hbtn.h{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+.hbtn small{font-weight:400;font-size:12px;opacity:.8}
+.stats{display:flex;gap:24px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.stat-n{font-size:28px;font-weight:800;color:#f5a623}
+.stat-l{font-size:12px;color:rgba(255,255,255,.55)}
+.main{flex:1;padding:24px 16px;max-width:1100px;margin:0 auto;width:100%}
+.tabs{display:flex;gap:4px;background:#e8eaf2;padding:4px;border-radius:10px;margin-bottom:20px;width:fit-content}
+.tab{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:all .15s}
+.tab.on{background:#fff;color:#1a1f2e;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab.off{background:transparent;color:#718096}
+.sbar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.sinp{flex:1;min-width:130px;padding:9px 12px;border:1.5px solid #e8eaf2;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;outline:none}
+.sinp:focus{border-color:#f5a623}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:#fff;border-radius:12px;border:1px solid #e8eaf2;padding:16px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:#f5a623}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.kat{font-size:11px;font-weight:700;padding:3px 8px;background:#fef3db;color:#c77c00;border-radius:20px}
+.dat{font-size:11px;color:#a0aec0}
+.ctit{font-weight:700;font-size:15px;margin-bottom:4px}
+.cort{font-size:12px;color:#718096;margin-bottom:8px}
+.cdesc{font-size:13px;color:#4a5568;line-height:1.5;margin-bottom:12px}
+.cfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f2f8;padding-top:10px}
+.ver{font-size:11px;background:#e6f4ea;color:#2d7a3e;padding:2px 8px;border-radius:20px;font-weight:700}
+.kbtn{padding:7px 12px;background:#f5a623;color:#1a1f2e;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit}
+.fab{position:fixed;bottom:20px;right:20px;background:#f5a623;color:#1a1f2e;border:none;border-radius:50px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(245,166,35,.45);z-index:50;font-family:inherit}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.mh{font-size:20px;font-weight:800;margin-bottom:16px}
+.fg{margin-bottom:14px}
+.lbl{font-size:12px;font-weight:700;color:#4a5568;margin-bottom:5px;display:block}
+.inp{width:100%;padding:9px 12px;border:1.5px solid #e8eaf2;border-radius:8px;font-size:13px;font-family:inherit;outline:none}
+.inp:focus{border-color:#f5a623}
+.ta{width:100%;padding:9px 12px;border:1.5px solid #e8eaf2;border-radius:8px;font-size:13px;font-family:inherit;min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtns{display:flex;gap:10px;margin-top:18px}
+.mp{flex:1;padding:11px;background:#1a1f2e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
+.ms{padding:11px 16px;background:#f7f8fc;color:#4a5568;border:1.5px solid #e8eaf2;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit}
+.kcbs{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto;padding:4px 0}
+.kcb{font-size:12px;cursor:pointer;padding:4px 10px;border:1.5px solid #e8eaf2;border-radius:20px;transition:all .15s}
+.kcb.on{border-color:#f5a623;background:#fef3db;color:#c77c00;font-weight:600}
+.als{background:#e6f4ea;color:#2d7a3e;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:600}
+.ale{background:#fde8e8;color:#c53030;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:600}
+.ld{text-align:center;padding:40px;color:#a0aec0;font-size:14px}
+.emp{text-align:center;padding:40px 0;color:#a0aec0;grid-column:1/-1}
+.ft{background:#1a1f2e;color:rgba(255,255,255,.5);text-align:center;padding:20px;font-size:12px;margin-top:auto}
+.ft strong{color:#f5a623;font-size:15px}
+.kgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.kg{background:#f7f8fc;border-radius:10px;overflow:hidden;border:1px solid #e8eaf2}
+.kgh{padding:12px 16px;background:#1a1f2e;color:#fff;cursor:pointer;display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.kgi{padding:10px 16px;display:flex;flex-direction:column;gap:5px}
+.kgitem{font-size:13px;color:#4a5568;cursor:pointer;padding:2px 0}
+.kgitem:hover{color:#f5a623}
+.ib{background:#f7f8fc;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+@media(max-width:600px){.hbtns{flex-direction:column;align-items:center}.hbtn{width:100%;max-width:280px}.sbar{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback}=React;
+
+// ── Supabase REST ──────────────────────────────────────────
+const URL="https://mioledwhbtbnwafqjlxa.supabase.co";
+const KEY="sb_publishable_QmEnMu0bHEFWfLjjPH_lUg_UpGd_Z-4";
+
+async function sbGet(table,q=""){
+  const r=await fetch(`${URL}/rest/v1/${table}${q}`,{headers:{apikey:KEY,Authorization:`Bearer ${KEY}`}});
+  return r.json();
+}
+async function sbPost(table,body){
+  const r=await fetch(`${URL}/rest/v1/${table}`,{method:"POST",headers:{apikey:KEY,Authorization:`Bearer ${KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(body)});
+  return r.ok;
+}
+
+// ── Data ───────────────────────────────────────────────────
+const KATS=[
+  {g:"Reinigung & Haushalt",i:["Gebäudereinigung","Unterhaltsreinigung","Glasreinigung","Treppenreinigung","Entrümpelung","Haushaltsauflösung","Betriebsauflösung","Hausmeisterservice","Winterdienst","Schädlingsbekämpfung"]},
+  {g:"Sanitär & Heizung",i:["Sanitärinstallation","Heizungsinstallation","Wartung Heizung","Wärmepumpe","Solarthermie","Kaminbau","Klimaanlage & Lüftung","Badezimmerumbau","Kücheninstallation","Brunnen"]},
+  {g:"Elektro & Technik",i:["Elektroinstallation","Photovoltaik & Solar","Alarmanlagen","Netzwerk & IT","Blitzschutz","Aufzugsinstallation","Rollladen & Jalousien","Smart Home","Satellitenanlagen","Beleuchtung"]},
+  {g:"Bau & Renovierung",i:["Malerarbeiten","Tapezierarbeiten","Bodenbeläge","Fliesenarbeiten","Trockenbau","Innenausbau","Putz & Stuckarbeiten","Wärmedämmung","Fassadenarbeiten","Gerüstbau"]},
+  {g:"Holz & Metall",i:["Schreinerarbeiten","Zimmerei & Holzbau","Tischlerarbeiten","Metallbau","Schlosserei","Schweißarbeiten","Stahlbau","Fenster & Türen","Treppenbau","Glasarbeiten"]},
+  {g:"Dach & Außen",i:["Dachdeckerarbeiten","Dachsanierung","Balkon & Terrasse","Pflasterarbeiten","Garten & Landschaftsbau","Baumfällung","Zaunbau","Carport & Garage","Abbruch & Rückbau","Baggerarbeiten"]},
+  {g:"Spezial & Sonstiges",i:["Umzug & Transport","Pool & Schwimmbad","Keller & Abdichtung","Fundamentarbeiten","Brandschutz","Akustik & Schallschutz","Natursteinarbeiten","Stuck & Restaurierung","Brunnen & Drainage","Sonstige"]},
+];
+const ALLE=KATS.flatMap(k=>k.i);
+const BL=["Baden-Württemberg","Bayern","Berlin","Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen"];
+
+function App(){
+  const [pg,setPg]=useState("start");
+  const [tab,setTab]=useState("auf");
+  const [uTyp,setUT]=useState(null);
+  const [auf,setAuf]=useState([]);
+  const [hw,setHW]=useState([]);
+  const [ld,setLd]=useState(false);
+  const [modal,setModal]=useState(null);
+  const [alert,setAlert]=useState(null);
+  const [sKat,setSKat]=useState("");
+  const [sOrt,setSOrt]=useState("");
+  const [sBL,setSBL]=useState("");
+  const [ag,setAG]=useState(null);
+  const [msg,setMsg]=useState("");
+  const [nA,setNA]=useState({titel:"",kategorie:"",ort:"",bundesland:"",beschreibung:"",budget:"",kontakt_email:""});
+  const [nH,setNH]=useState({name:"",kategorien:[],ort:"",bundesland:"",beschreibung:"",kontakt_email:""});
+
+  const sa=(m,t="s")=>{setAlert({m,t});setTimeout(()=>setAlert(null),4000)};
+
+  const lA=useCallback(async()=>{
+    setLd(true);
+    let q="?order=created_at.desc";
+    if(sKat)q+=`&kategorie=ilike.*${encodeURIComponent(sKat)}*`;
+    if(sOrt)q+=`&ort=ilike.*${encodeURIComponent(sOrt)}*`;
+    if(sBL)q+=`&bundesland=eq.${encodeURIComponent(sBL)}`;
+    const d=await sbGet("auftraege",q);
+    setAuf(Array.isArray(d)?d:[]);
+    setLd(false);
+  },[sKat,sOrt,sBL]);
+
+  const lH=useCallback(async()=>{
+    setLd(true);
+    let q="?order=created_at.desc";
+    if(sOrt)q+=`&ort=ilike.*${encodeURIComponent(sOrt)}*`;
+    if(sBL)q+=`&bundesland=eq.${encodeURIComponent(sBL)}`;
+    let d=await sbGet("handwerker",q);
+    if(!Array.isArray(d))d=[];
+    if(sKat)d=d.filter(h=>h.kategorien?.some(k=>k.toLowerCase().includes(sKat.toLowerCase())));
+    setHW(d);
+    setLd(false);
+  },[sKat,sOrt,sBL]);
+
+  useEffect(()=>{if(pg==="markt"){tab==="auf"?lA():lH()}},[pg,tab,lA,lH]);
+
+  const subA=async()=>{
+    if(!nA.titel||!nA.kategorie||!nA.ort){sa("Pflichtfelder (*) ausfüllen!","e");return}
+    const ok=await sbPost("auftraege",{...nA,angebote:0});
+    if(!ok){sa("Fehler beim Speichern. Bitte erneut versuchen.","e");return}
+    setModal(null);
+    setNA({titel:"",kategorie:"",ort:"",bundesland:"",beschreibung:"",budget:"",kontakt_email:""});
+    sa("Auftrag erfolgreich veröffentlicht! ✓");
+    lA();
+  };
+
+  const subH=async()=>{
+    if(!nH.name||!nH.kategorien.length||!nH.ort){sa("Pflichtfelder (*) ausfüllen!","e");return}
+    const ok=await sbPost("handwerker",{...nH});
+    if(!ok){sa("Fehler beim Speichern. Bitte erneut versuchen.","e");return}
+    setModal(null);
+    setNH({name:"",kategorien:[],ort:"",bundesland:"",beschreibung:"",kontakt_email:""});
+    sa("Profil erfolgreich erstellt! ✓");
+    lH();
+  };
+
+  const subM=async()=>{
+    if(!msg)return;
+    await sbPost("nachrichten",{empfaenger_id:modal.item.id,empfaenger_typ:modal.iT,nachricht_text:msg});
+    setModal(null);setMsg("");sa("Nachricht gesendet! ✓");
+  };
+
+  const tK=k=>setNH(p=>({...p,kategorien:p.kategorien.includes(k)?p.kategorien.filter(x=>x!==k):[...p.kategorien,k]}));
+
+  // ── Modals ─────────────────────────────────────────────
+  const Modals=()=><>
+    {modal?.typ==="auf"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">Auftrag einstellen</div>
+        <div className="fg"><label className="lbl">Titel *</label><input className="inp" placeholder="z. B. Badezimmer fliesen" value={nA.titel} onChange={e=>setNA(p=>({...p,titel:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Gewerk *</label>
+          <select className="inp" value={nA.kategorie} onChange={e=>setNA(p=>({...p,kategorie:e.target.value}))}>
+            <option value="">Bitte wählen...</option>
+            {KATS.map(g=><optgroup key={g.g} label={g.g}>{g.i.map(i=><option key={i}>{i}</option>)}</optgroup>)}
+          </select>
+        </div>
+        <div className="g2">
+          <div className="fg"><label className="lbl">Stadt *</label><input className="inp" placeholder="z. B. Hamburg" value={nA.ort} onChange={e=>setNA(p=>({...p,ort:e.target.value}))}/></div>
+          <div className="fg"><label className="lbl">Bundesland</label>
+            <select className="inp" value={nA.bundesland} onChange={e=>setNA(p=>({...p,bundesland:e.target.value}))}>
+              <option value="">Wählen...</option>{BL.map(b=><option key={b}>{b}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="fg"><label className="lbl">Beschreibung</label><textarea className="ta" placeholder="Beschreiben Sie Ihren Auftrag..." value={nA.beschreibung} onChange={e=>setNA(p=>({...p,beschreibung:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Budget</label><input className="inp" placeholder="z. B. 200–400 €" value={nA.budget} onChange={e=>setNA(p=>({...p,budget:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Ihre E-Mail</label><input className="inp" type="email" placeholder="ihre@email.de" value={nA.kontakt_email} onChange={e=>setNA(p=>({...p,kontakt_email:e.target.value}))}/></div>
+        <div className="mbtns"><button className="ms" onClick={()=>setModal(null)}>Abbrechen</button><button className="mp" onClick={subA}>Veröffentlichen</button></div>
+      </div>
+    </div>}
+    {modal?.typ==="hw"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">Profil erstellen</div>
+        <div className="fg"><label className="lbl">Name / Firma *</label><input className="inp" placeholder="z. B. Müller Gebäudereinigung" value={nH.name} onChange={e=>setNH(p=>({...p,name:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Gewerke * (mehrere wählbar)</label>
+          <div className="kcbs">{ALLE.map(k=><div key={k} className={`kcb ${nH.kategorien.includes(k)?"on":""}`} onClick={()=>tK(k)}>{k}</div>)}</div>
+        </div>
+        <div className="g2">
+          <div className="fg"><label className="lbl">Standort *</label><input className="inp" placeholder="z. B. Salzgitter" value={nH.ort} onChange={e=>setNH(p=>({...p,ort:e.target.value}))}/></div>
+          <div className="fg"><label className="lbl">Bundesland</label>
+            <select className="inp" value={nH.bundesland} onChange={e=>setNH(p=>({...p,bundesland:e.target.value}))}>
+              <option value="">Wählen...</option>{BL.map(b=><option key={b}>{b}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="fg"><label className="lbl">Kurzbeschreibung</label><textarea className="ta" placeholder="Stellen Sie sich kurz vor..." value={nH.beschreibung} onChange={e=>setNH(p=>({...p,beschreibung:e.target.value}))}/></div>
+        <div className="fg"><label className="lbl">Kontakt E-Mail</label><input className="inp" type="email" placeholder="ihre@email.de" value={nH.kontakt_email} onChange={e=>setNH(p=>({...p,kontakt_email:e.target.value}))}/></div>
+        <div className="mbtns"><button className="ms" onClick={()=>setModal(null)}>Abbrechen</button><button className="mp" onClick={subH}>Veröffentlichen</button></div>
+      </div>
+    </div>}
+    {modal?.typ==="kontakt"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">{modal.iT==="auf"?"Angebot senden":"Kontaktieren"}</div>
+        <div className="ib">
+          <div style={{fontWeight:700,marginBottom:4}}>{modal.item.titel||modal.item.name}</div>
+          <div style={{fontSize:13,color:"#718096"}}>📍 {modal.item.ort}{modal.item.bundesland?`, ${modal.item.bundesland}`:""}</div>
+        </div>
+        <div className="fg"><label className="lbl">Ihre Nachricht</label><textarea className="ta" placeholder="Schreiben Sie eine kurze Nachricht..." value={msg} onChange={e=>setMsg(e.target.value)}/></div>
+        <p style={{fontSize:11,color:"#a0aec0",marginBottom:14}}>🔒 Kontaktdaten werden erst nach gegenseitigem Interesse ausgetauscht.</p>
+        <div className="mbtns"><button className="ms" onClick={()=>setModal(null)}>Abbrechen</button><button className="mp" onClick={subM}>Senden</button></div>
+      </div>
+    </div>}
+    {modal?.typ==="reg"&&<div className="ov" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="mh">Jetzt starten</div>
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          <button className="hbtn s" style={{width:"100%",borderRadius:10}} onClick={()=>{setUT("sucher");setPg("markt");setModal({typ:"auf"})}}>
+            Ich suche einen Handwerker<small>Auftrag kostenlos einstellen</small>
+          </button>
+          <button className="hbtn h" style={{width:"100%",borderRadius:10,background:"#1a1f2e",border:"none"}} onClick={()=>{setUT("handwerker");setPg("markt");setTab("hw");setModal({typ:"hw"})}}>
+            Ich bin Handwerker / Betrieb<small>Profil kostenlos erstellen</small>
+          </button>
+        </div>
+        <button className="ms" style={{width:"100%",marginTop:12}} onClick={()=>setModal(null)}>Abbrechen</button>
+      </div>
+    </div>}
+  </>;
+
+  // ── START ──────────────────────────────────────────────
+  if(pg==="start") return <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+    <nav className="nav">
+      <div className="logo">Oll<span>werk</span></div>
+      <div style={{display:"flex",gap:8}}>
+        <button className="btn btn-ghost" onClick={()=>{setPg("markt");setTab("auf")}}>Aufträge</button>
+        <button className="btn btn-ghost" onClick={()=>{setPg("markt");setTab("hw")}}>Handwerker</button>
+        <button className="btn btn-acc" onClick={()=>setModal({typ:"reg"})}>Starten</button>
+      </div>
+    </nav>
+    <div className="hero">
+      <h1>Handwerker finden.<br/><em>Direkt. Kostenlos.</em></h1>
+      <p>Ollwerk verbindet Auftraggeber mit Handwerksbetrieben — ohne Vermittlungsgebühr.</p>
+      <div className="hbtns">
+        <button className="hbtn s" onClick={()=>{setUT("sucher");setPg("markt");setModal({typ:"auf"})}}>
+          Ich suche einen Handwerker<small>Auftrag kostenlos einstellen</small>
+        </button>
+        <button className="hbtn h" onClick={()=>{setUT("handwerker");setPg("markt");setTab("hw");setModal({typ:"hw"})}}>
+          Ich bin Handwerker / Betrieb<small>Profil kostenlos erstellen</small>
+        </button>
+      </div>
+      <div className="stats">
+        {[["70+","Gewerke"],["16","Bundesländer"],["0 €","Provision"],["info@ollwerk.de","Kontakt"]].map(([n,l])=>(
+          <div key={l} style={{textAlign:"center"}}>
+            <div className="stat-n" style={n.includes("@")?{fontSize:13,fontWeight:600}:{}}>{n}</div>
+            <div className="stat-l">{l}</div>
+          </div>
+        ))}
+      </div>
+    </d
