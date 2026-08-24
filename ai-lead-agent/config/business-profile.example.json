@@ -1,0 +1,19 @@
+{
+  "_comment": "Copy to business-profile.json and fill in your actual offer/ICP. This drives lead discovery queries, scoring criteria, and message generation. Nothing here is invented business data.",
+  "company_name": "Your Company GmbH",
+  "product_description": "Describe what you sell in 1-2 sentences.",
+  "value_proposition": "The single strongest benefit a prospect gets from you.",
+  "target_industry": ["e.g. Handwerksbetriebe", "e.g. IT-Dienstleister"],
+  "target_region": ["Deutschland"],
+  "target_company_size": "1-50 Mitarbeiter",
+  "ideal_customer_signals": [
+    "e.g. hat keine eigene Website",
+    "e.g. wächst aktuell (Stellenanzeigen online)"
+  ],
+  "sender_name": "Your Name",
+  "sender_role": "Founder",
+  "sender_signature": "Your Company GmbH\nyourname@example.com\nwww.example.com",
+  "call_to_action": "15-minütiges Gespräch diese Woche?",
+  "tone": "professionell, direkt, nicht aufdringlich",
+  "unsubscribe_text": "Falls kein Interesse besteht, antworten Sie einfach mit \"Nein danke\" — wir melden uns dann nicht mehr."
+}
