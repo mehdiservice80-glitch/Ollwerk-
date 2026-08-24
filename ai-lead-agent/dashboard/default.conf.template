@@ -1,0 +1,16 @@
+server {
+    listen 80;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+
+    # Proxies to the agent API and injects the shared secret server-side so
+    # the API key never reaches the browser.
+    location /api/ {
+        proxy_pass ${AGENT_API_URL}/;
+        proxy_set_header X-Api-Key "${AGENT_API_KEY}";
+        proxy_set_header Host $host;
+    }
+}

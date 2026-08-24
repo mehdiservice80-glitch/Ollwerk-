@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Lead Agent — Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6fa;color:#1a1f2e}
+header{background:#1a1f2e;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px}
+header .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.ok{background:#2d7a3e}.err{background:#c53030}
+main{max-width:1100px;margin:0 auto;padding:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.card{background:#fff;border-radius:10px;border:1px solid #e8eaf2;padding:16px}
+.card .n{font-size:26px;font-weight:800}
+.card .l{font-size:12px;color:#718096;margin-top:4px}
+section{background:#fff;border-radius:10px;border:1px solid #e8eaf2;padding:16px;margin-bottom:20px}
+section h2{font-size:15px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #f0f2f8;vertical-align:top}
+th{color:#718096;font-weight:600}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700}
+.b-new,.b-researched{background:#eef2ff;color:#3949ab}
+.b-qualified,.b-sent,.b-success{background:#e6f4ea;color:#2d7a3e}
+.b-disqualified,.b-failed{background:#fde8e8;color:#c53030}
+.b-messaged,.b-queued,.b-running{background:#fef3db;color:#c77c00}
+.b-replied{background:#e0f7fa;color:#00838f}
+.b-suppressed{background:#eee;color:#666}
+.b-pending_review{background:#f3e5f5;color:#6a1b9a}
+button{cursor:pointer;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600}
+.approve{background:#2d7a3e;color:#fff}
+.reject{background:#c53030;color:#fff}
+.refresh{background:#f5a623;color:#1a1f2e}
+.muted{color:#a0aec0;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Lead Agent</h1>
+  <div><span id="health-dot" class="dot"></span><span id="health-text">checking…</span></div>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Nachrichten zur Freigabe (pending_review)</h2>
+    <table id="pending-table"><thead><tr><th>Firma</th><th>Betreff</th><th>Text</th><th>Aktion</th></tr></thead><tbody></tbody></table>
+    <p class="muted" id="pending-empty" style="display:none">Keine Nachrichten warten auf Freigabe.</p>
+  </section>
+
+  <section>
+    <h2>Neueste Leads</h2>
+    <table id="leads-table"><thead><tr><th>Firma</th><th>Branche</th><th>Ort</th><th>E-Mail</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section>
+    <h2>Letzte Jobs</h2>
+    <table id="jobs-table"><thead><tr><th>Job</th><th>Status</th><th>Gestartet</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <button class="refresh" onclick="loadAll()">Aktualisieren</button>
+</main>
+<script>
+async function api(path, opts) {
+  const res = await fetch('/api' + path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function badge(status) {
+  return `<span class="badge b-${status}">${status}</span>`;
+}
+
+async function loadHealth() {
+  const dot = document.getElementById('health-dot');
+  const text = document.getElementById('health-text');
+  try {
+    await api('/health');
+    dot.className = 'dot ok'; text.textContent = 'System online';
+  } catch (e) {
+    dot.className = 'dot err'; text.textContent = 'System nicht erreichbar';
+  }
+}
+
+async function loadStats() {
+  const stats = await api('/stats');
+  const cards = document.getElementById('cards');
+  const byStatus = Object.fromEntries(stats.leads_by_status.map(r => [r.status, r.count]));
+  const msgByStatus = Object.fromEntries(stats.messages_by_status.map(r => [r.status, r.count]));
+  cards.innerHTML = `
+    <div class="card"><div class="n">${stats.total_leads}</div><div class="l">Leads gesamt</div></div>
+    <div class="card"><div class="n">${byStatus.qualified || 0}</div><div class="l">Qualifiziert</div></div>
+    <div class="card"><div class="n">${msgByStatus.sent || 0}</div><div class="l">Nachrichten gesendet</div></div>
+    <div class="card"><div class="n">${msgByStatus.pending_review || 0}</div><div class="l">Warten auf Freigabe</div></div>
+    <div class="card"><div class="n">${stats.total_replies}</div><div class="l">Antworten erhalten</div></div>
+  `;
+  const jobsBody = document.querySelector('#jobs-table tbody');
+  jobsBody.innerHTML = stats.recent_jobs.map(j => `<tr><td>${j.job_name}</td><td>${badge(j.status)}</td><td>${new Date(j.started_at).toLocaleString('de-DE')}</td></tr>`).join('');
+}
+
+async function loadLeads() {
+  const leads = await api('/leads?limit=30');
+  document.querySelector('#leads-table tbody').innerHTML = leads.map(l =>
+    `<tr><td>${l.company_name}</td><td>${l.industry||''}</td><td>${l.city||''}</td><td>${l.contact_email||''}</td><td>${badge(l.status)}</td></tr>`
+  ).join('');
+}
+
+async function loadPending() {
+  const messages = await api('/messages?status=pending_review');
+  const empty = document.getElementById('pending-empty');
+  empty.style.display = messages.length ? 'none' : 'block';
+  document.querySelector('#pending-table tbody').innerHTML = messages.map(m => `
+    <tr>
+      <td>${m.lead_id}</td>
+      <td>${m.subject}</td>
+      <td style="max-width:320px;white-space:pre-wrap">${m.body}</td>
+      <td>
+        <button class="approve" onclick="approve('${m.id}')">Freigeben</button>
+        <button class="reject" onclick="reject('${m.id}')">Ablehnen</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function approve(id) { await api(`/messages/${id}/approve`, { method: 'POST' }); loadAll(); }
+async function reject(id) { await api(`/messages/${id}/reject`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({reason:'rejected_via_dashboard'}) }); loadAll(); }
+
+async function loadAll() {
+  await loadHealth();
+  await Promise.all([loadStats(), loadLeads(), loadPending()]);
+}
+
+loadAll();
+setInterval(loadAll, 30000);
+</script>
+</body>
+</html>

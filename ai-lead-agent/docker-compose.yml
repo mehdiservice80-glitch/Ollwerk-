@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [leadnet]
+
+  agent:
+    build:
+      context: ./agent
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+    volumes:
+      - ./config:/app/config:ro
+      - agent_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "4000:4000"
+    networks: [leadnet]
+
+  n8n:
+    image: ${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      GENERIC_TIMEZONE: ${TZ}
+      N8N_LISTEN_ADDRESS: "0.0.0.0" # some Docker hosts/sandboxes have no IPv6; n8n defaults to '::' and crashes without this
+      N8N_DIAGNOSTICS_ENABLED: "false" # this instance holds live outreach credentials — no external telemetry
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" # our workflows read $env.AGENT_API_KEY for the agent auth header; this instance is single-tenant and operator-controlled, not running untrusted third-party workflows
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+    ports:
+      - "5678:5678"
+    networks: [leadnet]
+
+  dashboard:
+    build:
+      context: ./dashboard
+      args:
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:alpine}
+    restart: unless-stopped
+    environment:
+      AGENT_API_URL: http://agent:4000
+      AGENT_API_KEY: ${AGENT_API_KEY}
+    depends_on:
+      - agent
+    ports:
+      - "8080:80"
+    networks: [leadnet]
+
+networks:
+  leadnet:
+    driver: bridge
+
+volumes:
+  pg_data:
+  n8n_data:
+  agent_logs:
