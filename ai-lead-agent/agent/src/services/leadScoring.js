@@ -1,5 +1,5 @@
 import { query } from "../db.js";
-import { askClaude, extractJson } from "./claude.js";
+import { askClaude, extractJson, currentModel } from "./claude.js";
 import { audit } from "../logger.js";
 
 const SYSTEM = `Du bist ein B2B-Sales-Analyst. Du bewertest eingehende Leads danach, wie gut sie zum Idealkundenprofil (ICP) passen. Antworte NUR mit einem JSON-Objekt: {"score": 0-100, "reasoning": string, "criteria": {"industry_fit": 0-10, "size_fit": 0-10, "signal_strength": 0-10, "contactability": 0-10}}.`;
@@ -33,7 +33,7 @@ export async function scoreLead(leadId, profile) {
 
   await query(
     `INSERT INTO lead_scores (lead_id, score, reasoning, criteria, model) VALUES ($1,$2,$3,$4,$5)`,
-    [leadId, result.score, result.reasoning, JSON.stringify(result.criteria || {}), process.env.ANTHROPIC_MODEL || "claude-sonnet-5"]
+    [leadId, result.score, result.reasoning, JSON.stringify(result.criteria || {}), currentModel()]
   );
 
   const newStatus = result.score >= 40 ? "qualified" : "disqualified";

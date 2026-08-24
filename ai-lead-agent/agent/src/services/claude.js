@@ -42,8 +42,16 @@ async function askGemini({ system, prompt, maxTokens, retries }) {
   if (!key || key.startsWith("REPLACE_")) {
     throw new Error("GEMINI_API_KEY is not configured — set a real key in .env before using AI features.");
   }
-  const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.6-flash";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+
+  // gemini-3.6-flash always spends some of its output-token budget on internal
+  // "thinking" before the final answer (thinkingBudget can't be set to 0 for
+  // this model — the API rejects it) and that spend counts against
+  // maxOutputTokens. Without headroom, prompts easily hit MAX_TOKENS mid-thought
+  // and return no answer text at all. Reserve a fixed thinking budget on top of
+  // the caller's requested output size instead of eating into it.
+  const THINKING_BUDGET = 1024;
 
   let lastErr;
   for (let attempt = 1; attempt <= retries; attempt++) {
@@ -54,7 +62,10 @@ async function askGemini({ system, prompt, maxTokens, retries }) {
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           systemInstruction: { parts: [{ text: system }] },
-          generationConfig: { maxOutputTokens: maxTokens },
+          generationConfig: {
+            maxOutputTokens: maxTokens + THINKING_BUDGET,
+            thinkingConfig: { thinkingBudget: THINKING_BUDGET },
+          },
         }),
       });
       if (!res.ok) {
@@ -79,6 +90,14 @@ async function askGemini({ system, prompt, maxTokens, retries }) {
 export async function askClaude({ system, prompt, maxTokens = 1024, retries = 3 }) {
   const ask = PROVIDER === "gemini" ? askGemini : askAnthropic;
   return ask({ system, prompt, maxTokens, retries });
+}
+
+// Name of the model actually backing askClaude(), for audit/DB records —
+// avoids hardcoding "claude-sonnet-5" into logs when LLM_PROVIDER=gemini.
+export function currentModel() {
+  return PROVIDER === "gemini"
+    ? process.env.GEMINI_MODEL || "gemini-3.6-flash"
+    : process.env.ANTHROPIC_MODEL || "claude-sonnet-5";
 }
 
 export function extractJson(text) {
