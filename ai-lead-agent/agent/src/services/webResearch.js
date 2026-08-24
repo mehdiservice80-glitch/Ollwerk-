@@ -3,11 +3,12 @@ import { askClaude, extractJson } from "./claude.js";
 import { audit } from "../logger.js";
 import { isSuppressed } from "./suppression.js";
 
-// Pluggable web search. Default: Brave Search API. Swap this function to
-// call a different provider (SerpAPI, Bing, Google CSE, ...) without
-// touching the rest of the pipeline — it only needs to return
-// [{ title, url, snippet }, ...].
-async function webSearch(searchQuery, count = 10) {
+// Pluggable web search. SEARCH_PROVIDER selects "brave" (default, requires a
+// paid-tier Brave Search API key) or "google" (Google Custom Search JSON
+// API — genuinely free for the first 100 queries/day, no card required).
+// Either path returns the same [{ title, url, snippet }, ...] shape so the
+// rest of the pipeline doesn't care which one is active.
+async function webSearchBrave(searchQuery, count) {
   const key = process.env.BRAVE_SEARCH_API_KEY;
   if (!key || key.startsWith("REPLACE_")) {
     throw new Error("BRAVE_SEARCH_API_KEY is not configured — lead discovery needs a real web search API key.");
@@ -19,6 +20,29 @@ async function webSearch(searchQuery, count = 10) {
   if (!res.ok) throw new Error(`Brave Search API error: ${res.status} ${await res.text()}`);
   const data = await res.json();
   return (data.web?.results || []).map((r) => ({ title: r.title, url: r.url, snippet: r.description }));
+}
+
+async function webSearchGoogle(searchQuery, count) {
+  const key = process.env.GOOGLE_SEARCH_API_KEY;
+  const cx = process.env.GOOGLE_SEARCH_ENGINE_ID;
+  if (!key || key.startsWith("REPLACE_") || !cx || cx.startsWith("REPLACE_")) {
+    throw new Error(
+      "GOOGLE_SEARCH_API_KEY / GOOGLE_SEARCH_ENGINE_ID are not configured — lead discovery needs a real web search API key."
+    );
+  }
+  // Google CSE caps a single request at 10 results (num<=10); pagination
+  // via `start` isn't needed at our current discovery volume.
+  const num = Math.min(count, 10);
+  const url = `https://www.googleapis.com/customsearch/v1?key=${key}&cx=${cx}&num=${num}&q=${encodeURIComponent(searchQuery)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Google Custom Search API error: ${res.status} ${await res.text()}`);
+  const data = await res.json();
+  return (data.items || []).map((r) => ({ title: r.title, url: r.link, snippet: r.snippet }));
+}
+
+async function webSearch(searchQuery, count = 10) {
+  const provider = (process.env.SEARCH_PROVIDER || "brave").toLowerCase();
+  return provider === "google" ? webSearchGoogle(searchQuery, count) : webSearchBrave(searchQuery, count);
 }
 
 function buildQueries(profile) {
