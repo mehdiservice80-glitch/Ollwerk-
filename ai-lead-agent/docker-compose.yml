@@ -37,7 +37,7 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     networks: [leadnet]
 
   n8n:
@@ -63,7 +63,7 @@ services:
       agent:
         condition: service_healthy
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     networks: [leadnet]
 
   dashboard:
@@ -78,7 +78,7 @@ services:
     depends_on:
       - agent
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     networks: [leadnet]
 
 networks:
