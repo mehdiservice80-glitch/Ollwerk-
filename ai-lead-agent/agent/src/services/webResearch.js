@@ -56,7 +56,15 @@ Gib ein JSON-Objekt zurück mit genau diesen Feldern:
 }
 
 export async function discoverLeads({ maxResultsPerQuery = 10 } = {}, profile) {
-  const stats = { queries: 0, results: 0, extracted: 0, inserted: 0, skipped_suppressed: 0, skipped_duplicate: 0 };
+  const stats = {
+    queries: 0,
+    results: 0,
+    skipped_already_checked: 0,
+    extracted: 0,
+    inserted: 0,
+    skipped_suppressed: 0,
+    skipped_duplicate: 0,
+  };
   const queries = buildQueries(profile);
 
   for (const q of queries) {
@@ -71,6 +79,15 @@ export async function discoverLeads({ maxResultsPerQuery = 10 } = {}, profile) {
     stats.results += results.length;
 
     for (const result of results) {
+      const { rows: alreadyChecked } = await query(
+        `SELECT is_relevant FROM checked_search_results WHERE url = $1`,
+        [result.url]
+      );
+      if (alreadyChecked.length > 0) {
+        stats.skipped_already_checked++;
+        continue;
+      }
+
       let extracted;
       try {
         extracted = await extractLeadFromResult(result, profile);
@@ -78,6 +95,12 @@ export async function discoverLeads({ maxResultsPerQuery = 10 } = {}, profile) {
         await audit("lead_extraction_failed", { details: { url: result.url, error: err.message } });
         continue;
       }
+
+      await query(
+        `INSERT INTO checked_search_results (url, is_relevant) VALUES ($1, $2) ON CONFLICT (url) DO NOTHING`,
+        [result.url, extracted.is_relevant_lead]
+      );
+
       if (!extracted.is_relevant_lead) continue;
       stats.extracted++;
 

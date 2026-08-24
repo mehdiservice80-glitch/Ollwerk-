@@ -92,6 +92,32 @@ CREATE TABLE IF NOT EXISTS suppression_list (
 );
 CREATE INDEX IF NOT EXISTS suppression_domain_idx ON suppression_list (domain);
 
+-- Search results already sent through the LLM relevance/extraction check
+-- (whether or not they turned into a lead). discover-leads runs on a fixed
+-- schedule against a fixed set of queries, so without this cache it would
+-- re-spend an LLM call on the same recurring search results every run.
+CREATE TABLE IF NOT EXISTS checked_search_results (
+  url         TEXT PRIMARY KEY,
+  is_relevant BOOLEAN NOT NULL,
+  checked_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Every LLM call (any provider) logs its actual token usage and estimated
+-- USD cost here. askClaude() checks the current calendar month's total
+-- against MAX_MONTHLY_LLM_SPEND_USD before each call and refuses to proceed
+-- once the cap is reached — a hard stop enforced in-app, independent of
+-- whatever spend caps are (or aren't) configured on the provider's side.
+CREATE TABLE IF NOT EXISTS llm_usage_log (
+  id                 BIGSERIAL PRIMARY KEY,
+  provider           TEXT NOT NULL,
+  model              TEXT NOT NULL,
+  input_tokens       INTEGER NOT NULL,
+  output_tokens      INTEGER NOT NULL,
+  estimated_cost_usd NUMERIC(10, 6) NOT NULL,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS llm_usage_log_created_idx ON llm_usage_log (created_at);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id          BIGSERIAL PRIMARY KEY,
   actor       TEXT NOT NULL DEFAULT 'system',
